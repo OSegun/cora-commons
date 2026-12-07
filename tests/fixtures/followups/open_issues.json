@@ -1,0 +1,83 @@
+[
+  {
+    "number": 22,
+    "title": "Add a dark theme to the demo dashboard",
+    "labels": [
+      {"id": "LA_demo_agent_ready", "name": "agent-ready", "description": "", "color": "0e8a16"},
+      {"id": "LA_demo_needs_human", "name": "needs-human", "description": "", "color": "d93f0b"}
+    ],
+    "assignees": [],
+    "updatedAt": "2026-12-06T12:00:00Z"
+  },
+  {
+    "number": 20,
+    "title": "Tidy the sample folder layout",
+    "labels": [
+      {"id": "LA_demo_public_lane", "name": "public-lane", "description": "", "color": "c5def5"}
+    ],
+    "assignees": [],
+    "updatedAt": "2026-11-20T09:00:00Z"
+  },
+  {
+    "number": 17,
+    "title": "Decide the pricing page wording",
+    "labels": [
+      {"id": "LA_demo_james", "name": "james", "description": "", "color": "5319e7"}
+    ],
+    "assignees": [
+      {"id": "U_demo_cy", "login": "demo-cy", "name": "Demo Cy"}
+    ],
+    "updatedAt": "2026-12-04T15:30:00Z"
+  },
+  {
+    "number": 14,
+    "title": "Rotate the demo service token",
+    "labels": [
+      {"id": "LA_demo_needs_human", "name": "needs-human", "description": "", "color": "d93f0b"}
+    ],
+    "assignees": [],
+    "updatedAt": "2026-11-01T08:00:00Z"
+  },
+  {
+    "number": 11,
+    "title": "Weekly report for the demo lane",
+    "labels": [
+      {"id": "LA_demo_operator", "name": "operator", "description": "", "color": "1d76db"}
+    ],
+    "assignees": [
+      {"id": "U_demo_ben", "login": "demo-ben", "name": "Demo Ben"},
+      {"id": "U_demo_ana", "login": "demo-ana", "name": "Demo Ana"}
+    ],
+    "updatedAt": "2026-11-30T01:00:00Z"
+  },
+  {
+    "number": 8,
+    "title": "Add a lint check for trailing spaces",
+    "labels": [
+      {"id": "LA_demo_agent_ready", "name": "agent-ready", "description": "", "color": "0e8a16"}
+    ],
+    "assignees": [],
+    "updatedAt": "2026-11-30T00:00:00Z"
+  },
+  {
+    "number": 5,
+    "title": "Write a test for the empty sample file",
+    "labels": [
+      {"id": "LA_demo_agent_ready", "name": "agent-ready", "description": "", "color": "0e8a16"}
+    ],
+    "assignees": [],
+    "updatedAt": "2026-12-05T10:00:00Z"
+  },
+  {
+    "number": 3,
+    "title": "Fix a typo in the demo readme",
+    "labels": [
+      {"id": "LA_demo_status", "name": "status:needs-review", "description": "", "color": "fbca04"},
+      {"id": "LA_demo_agent_ready", "name": "agent-ready", "description": "", "color": "0e8a16"}
+    ],
+    "assignees": [
+      {"id": "U_demo_ana", "login": "demo-ana", "name": "Demo Ana"}
+    ],
+    "updatedAt": "2026-12-06T00:00:00Z"
+  }
+]
