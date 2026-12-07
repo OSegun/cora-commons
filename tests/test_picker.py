@@ -57,6 +57,15 @@ class PickerTests(unittest.TestCase):
         state = json.loads((self.worktree / "picker-state.json").read_text(encoding="utf-8"))
         return state["picked"]["id"] if state["picked"] else None
 
+    def _assert_refused_without_side_effects(self, result: subprocess.CompletedProcess[str], message: str) -> None:
+        self.assertEqual(result.returncode, 2)
+        self.assertIn(message, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertFalse(self.worktree.exists())
+        branch = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"refs/heads/{BRANCH}"], cwd=self.repo)
+        self.assertNotEqual(branch.returncode, 0)
+
     def test_first_run_makes_exactly_one_commit_on_the_side_branch(self) -> None:
         result = self.run_picker()
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -132,6 +141,57 @@ class PickerTests(unittest.TestCase):
         self.assertFalse(self.worktree.exists())
         branch = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"refs/heads/{BRANCH}"], cwd=self.repo)
         self.assertNotEqual(branch.returncode, 0)
+
+    def test_empty_task_list_commits_nothing_picked_once(self) -> None:
+        self.write_tasks([])
+        first = self.run_picker()
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertTrue(first.stdout.startswith("committed "))
+        state = json.loads((self.worktree / "picker-state.json").read_text(encoding="utf-8"))
+        self.assertEqual(state, {"open_count": 0, "picked": None, "schema_version": "0.1"})
+        second = self.run_picker()
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(second.stdout.strip(), "no changes")
+        self.assertEqual(self.picker_commits(), 2)
+
+    def test_all_tasks_done_commits_nothing_picked_once(self) -> None:
+        self.write_tasks([{**task, "status": "done"} for task in TASKS])
+        first = self.run_picker()
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertTrue(first.stdout.startswith("committed "))
+        state = json.loads((self.worktree / "picker-state.json").read_text(encoding="utf-8"))
+        self.assertEqual(state, {"open_count": 0, "picked": None, "schema_version": "0.1"})
+        second = self.run_picker()
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(second.stdout.strip(), "no changes")
+        self.assertEqual(self.picker_commits(), 2)
+
+    def test_invalid_json_tasks_file_is_refused_before_any_branch_or_worktree(self) -> None:
+        (self.repo / "tasks.json").write_text("[{", encoding="utf-8", newline="\n")
+        self._assert_refused_without_side_effects(self.run_picker(), "cannot read tasks file")
+
+    def test_missing_tasks_file_is_refused_before_any_branch_or_worktree(self) -> None:
+        (self.repo / "tasks.json").unlink()
+        self._assert_refused_without_side_effects(self.run_picker(), "cannot read tasks file")
+
+    def test_unknown_task_status_is_refused_before_any_branch_or_worktree(self) -> None:
+        self.write_tasks([TASKS[0], {**TASKS[1], "status": "blocked"}])
+        self._assert_refused_without_side_effects(self.run_picker(), "status open or done")
+
+    def test_equal_priority_tie_is_broken_by_id_text_order_on_every_run(self) -> None:
+        # Ties are broken by id compared as text, character by character, not as a number:
+        # "T-" matches in both ids, then "1" sorts before "2", so "T-10" is picked before "T-2".
+        self.write_tasks([
+            {"id": "T-2", "title": "Write docs", "priority": 1, "status": "open"},
+            {"id": "T-10", "title": "Fix login", "priority": 1, "status": "open"},
+        ])
+        first = self.run_picker()
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(self.picked_id(), "T-10")
+        second = self.run_picker()
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(second.stdout.strip(), "no changes")
+        self.assertEqual(self.picked_id(), "T-10")
 
 
 if __name__ == "__main__":
